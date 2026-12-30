@@ -2,6 +2,8 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 import { getSocketURL as fetchSocketURL } from '../utils/serverConfig';
+import { EventType } from '@city-market/shared';
+import { appExperience } from './appExperience';
 import { SecureStorage } from '../services/secureStorage';
 
 interface SocketContextType {
@@ -40,6 +42,11 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       newSocket.on('connect', () => {
         console.log('Connected to WebSocket Gateway (Vendor Mobile)');
         setIsConnected(true);
+      });
+
+      // App Experience: a config change for this app → refresh now (polling still covers loss)
+      newSocket.on(EventType.APP_CONFIG_CHANGED, payload => {
+        appExperience.handleSocketEvent(payload);
       });
 
       newSocket.on('disconnect', () => {

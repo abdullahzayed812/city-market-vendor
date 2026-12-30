@@ -17,6 +17,10 @@ import { ActivityIndicator, View } from 'react-native';
 import { theme } from '../theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import TermsAndConditionsScreen from '../screens/TermsAndConditionsScreen';
+import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppExperienceGate, useAppExperience } from '@city-market/mobile-ui';
+import { ACTIVE_WORK_ROUTES } from '../app/appExperience';
 
 const Stack = createNativeStackNavigator();
 const TERMS_ACCEPTED_KEY = '@citymarket_vendor_terms_accepted';
@@ -72,6 +76,19 @@ const VendorGate = () => {
 
 const RootNavigator = () => {
   const { isAuthenticated, isLoading } = useAuth();
+  const { i18n } = useTranslation();
+  const insets = useSafeAreaInsets();
+  // App Experience: ready within 2 s (cached or NORMAL); the spinner covers the wait
+  const { ready: appExperienceReady } = useAppExperience();
+  const [routeName, setRouteName] = React.useState<string | null>(null);
+  const trackRoute = React.useCallback(() => {
+    setRouteName(navigationRef.getCurrentRoute()?.name ?? null);
+  }, []);
+  const openActiveWork = React.useCallback(() => {
+    if (navigationRef.isReady()) {
+      (navigationRef as any).navigate('Main', { screen: 'OrdersTab', params: { screen: 'OrdersList' } });
+    }
+  }, []);
   const [termsAccepted, setTermsAccepted] = React.useState<boolean | null>(null);
 
   React.useEffect(() => {
@@ -85,7 +102,7 @@ const RootNavigator = () => {
     setTermsAccepted(true);
   };
 
-  if (isLoading || termsAccepted === null) {
+  if (isLoading || termsAccepted === null || !appExperienceReady) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <ActivityIndicator size="large" color={theme.colors.primary} />
@@ -93,12 +110,26 @@ const RootNavigator = () => {
     );
   }
 
+  const gate = (children: React.ReactNode, route: string | null) => (
+    <AppExperienceGate
+      routeName={route}
+      allowlist={ACTIVE_WORK_ROUTES}
+      language={i18n.language}
+      onOpenActiveWork={openActiveWork}
+      activeWorkAvailable={isAuthenticated}
+      topInset={insets.top}
+      bottomInset={insets.bottom}
+    >
+      {children}
+    </AppExperienceGate>
+  );
+
   if (!termsAccepted) {
-    return <TermsAndConditionsScreen onAccept={handleAcceptTerms} />;
+    return gate(<TermsAndConditionsScreen onAccept={handleAcceptTerms} />, null);
   }
 
-  return (
-    <NavigationContainer ref={navigationRef}>
+  return gate(
+    <NavigationContainer ref={navigationRef} onReady={trackRoute} onStateChange={trackRoute}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {isAuthenticated ? (
           <Stack.Screen name="Main" component={VendorGate} />
@@ -109,7 +140,8 @@ const RootNavigator = () => {
           </>
         )}
       </Stack.Navigator>
-    </NavigationContainer>
+    </NavigationContainer>,
+    routeName,
   );
 };
 
