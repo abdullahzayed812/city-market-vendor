@@ -28,7 +28,7 @@ import {
   type Tone,
 } from '@city-market/mobile-ui';
 import type { TFunction } from 'i18next';
-import { Package, X, Plus, Tag, Boxes, CircleAlert, CircleCheck, CircleX, ClipboardList, type LucideIcon } from 'lucide-react-native';
+import { Package, X, Plus, Tag, Boxes, CircleAlert, CircleCheck, CircleX, ClipboardList, BadgePercent, type LucideIcon } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomHeader from '../components/common/CustomHeader';
 import QueryError from '../components/common/QueryError';
@@ -289,6 +289,13 @@ const ProductsScreen = ({ navigation, route }: any) => {
 
   const addButton = (
     <View style={styles.headerActions}>
+      <IconButton
+        icon={BadgePercent}
+        variant="soft"
+        onPress={() => navigation.navigate('Offers')}
+        accessibilityLabel={t('offers.title')}
+        size={40}
+      />
       <IconButton
         icon={ClipboardList}
         variant="soft"

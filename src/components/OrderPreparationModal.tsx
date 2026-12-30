@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Modal,
   View,
@@ -57,7 +57,7 @@ const OrderPreparationModal = ({ visible, order, onClose, onSubmit }: OrderPrepa
 
     const onSubmitPress = () => {
         const proposals: ProposeChangesDto[] = draftItems
-            .map((item) => {
+            .map((item): ProposeChangesDto | null => {
                 if (item.isUnavailable) {
                     return { itemId: item.itemId, type: ProposalType.UNAVAILABLE };
                 }

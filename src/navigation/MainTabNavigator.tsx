@@ -19,6 +19,9 @@ import EarningsScreen from '../screens/EarningsScreen';
 import ProductSubmissionsScreen from '../screens/ProductSubmissionsScreen';
 import ProductSubmissionFormScreen from '../screens/ProductSubmissionFormScreen';
 import ProductSubmissionDetailScreen from '../screens/ProductSubmissionDetailScreen';
+import OffersScreen from '../screens/OffersScreen';
+import OfferFormScreen from '../screens/OfferFormScreen';
+import OfferDetailScreen from '../screens/OfferDetailScreen';
 import { palette } from '@city-market/mobile-ui';
 import { VendorOrderStatus } from '@city-market/shared';
 import { useOrders } from '../hooks/useOrders';
@@ -33,13 +36,16 @@ const OrdersStack = () => (
   </Stack.Navigator>
 );
 
-// Store products, plus proposals for products the catalog doesn't have yet
+// Store products, proposals for products the catalog doesn't have yet, and offers (campaigns)
 const ProductsStack = () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen name="ProductsList" component={ProductsScreen} />
     <Stack.Screen name="ProductSubmissions" component={ProductSubmissionsScreen} />
     <Stack.Screen name="ProductSubmissionForm" component={ProductSubmissionFormScreen} />
     <Stack.Screen name="ProductSubmissionDetail" component={ProductSubmissionDetailScreen} />
+    <Stack.Screen name="Offers" component={OffersScreen} />
+    <Stack.Screen name="OfferForm" component={OfferFormScreen} />
+    <Stack.Screen name="OfferDetail" component={OfferDetailScreen} />
   </Stack.Navigator>
 );
 

@@ -129,6 +129,23 @@ export const useNotifications = (appType: AppType) => {
           params: { id: submissionId },
         });
       }
+    } else if (type === 'MARKETING_OFFER') {
+      // Offer decision or automatic pause (price changed)
+      const { offerId } = (remoteMessage.data || {}) as any;
+      if (navigationRef.isReady() && offerId) {
+        (navigationRef.navigate as any)('ProductsTab', {
+          screen: 'OfferDetail',
+          params: { id: offerId },
+        });
+      }
+    } else if (type === 'MARKETING_CAMPAIGN') {
+      // A campaign this store can join was published
+      if (navigationRef.isReady()) {
+        (navigationRef.navigate as any)('ProductsTab', {
+          screen: 'Offers',
+          params: { tab: 'campaigns' },
+        });
+      }
     } else if (type === 'NEW_REVIEW') {
       if (navigationRef.isReady()) {
         (navigationRef.navigate as any)('ProfileTab', {
